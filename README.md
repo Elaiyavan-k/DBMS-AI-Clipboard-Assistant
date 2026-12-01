@@ -1,34 +1,65 @@
-# DBMS AI Clipboard Assistant
+<div align="center">
 
-A minimal, local-only Windows clipboard assistant that turns copied DBMS
-questions into ready-to-use SQL. Paste a question (optionally with table
-schemas and sample output), and it returns **only the SQL query** — copied
-straight to your clipboard. No cloud APIs, no API keys, no database engine
-required.
+# 🗄️ DBMS AI Clipboard Assistant
 
-It runs entirely on your machine using [Ollama](https://ollama.com) and a
-local code model (`qwen2.5-coder:7b`).
+**Copy a DBMS question → get back pure, executable SQL on your clipboard.**
+
+Runs 100% locally. No cloud APIs. No API keys. No database install.
+
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white)](#requirements)
+[![Python](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](#requirements)
+[![Ollama](https://img.shields.io/badge/engine-Ollama%20(local)-000000?logo=ollama&logoColor=white)](https://ollama.com)
+[![Model](https://img.shields.io/badge/model-qwen2.5--coder%3A7b-6E56CF)](https://ollama.com/library/qwen2.5-coder)
+[![Privacy](https://img.shields.io/badge/privacy-100%25%20local-2EA043)](#privacy)
+[![License](https://img.shields.io/badge/license-personal%20%2F%20educational-lightgrey)](#license)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [What it does](#what-it-does)
+- [Features](#features)
+- [Project structure](#project-structure)
+- [How it works](#how-it-works)
+- [Requirements](#requirements)
+- [Quick start (git clone)](#quick-start-git-clone)
+- [Usage](#usage)
+  - [Terminal Mode](#terminal-mode)
+  - [Background Mode](#background-mode)
+  - [Stopping Background Mode](#stopping-background-mode)
+- [Configuration](#configuration)
+- [Error handling](#error-handling)
+- [Limitations](#limitations)
+- [Privacy](#privacy)
+- [License](#license)
+
+---
+
+## What it does
+
+Paste a DBMS question — optionally with table schemas and sample output —
+and get back **only the SQL query**, copied straight to your clipboard.
+No explanations, no markdown, no code fences. Just the query, ready to
+paste wherever you need it.
+
+All generation happens through [Ollama](https://ollama.com) running a local
+code model (`qwen2.5-coder:7b`) on `http://localhost:11434`. Nothing is sent
+anywhere else.
 
 ---
 
 ## Features
 
-- **Two modes:**
-  - **Terminal Mode** — an interactive console where you paste a question
-    and get the SQL printed + copied, repeatedly, in one session.
-  - **Background Mode** — runs silently with no window, watches your
-    clipboard, and automatically replaces any copied DBMS question with its
-    generated SQL.
-- **100% local** — all AI generation happens through Ollama's local API
-  (`http://localhost:11434`). Nothing leaves your machine.
-- **Clean output only** — the model is instructed to return nothing but
-  executable SQL: no explanations, no markdown, no code fences.
-- **Loop-safe** — Background Mode recognizes its own generated SQL and
-  copied questions so it never reprocesses its own output or gets stuck in
-  a clipboard loop.
-- **One continuous process** — Background Mode runs as a single long-lived
-  process (not a new process per clipboard change), started by
-  `Background.bat` and stopped cleanly by `Stop.bat`.
+| | |
+|---|---|
+| 🖥️ **Terminal Mode** | Interactive console — paste a question, get SQL printed + copied, repeat for as many questions as you like in one session. |
+| 🤫 **Background Mode** | Runs silently, no window. Watches your clipboard and auto-replaces any copied DBMS question with generated SQL. |
+| 🔒 **100% local** | Every call goes to `localhost:11434` (your own Ollama server). No cloud APIs, no keys, nothing leaves your machine. |
+| 🧹 **Clean output only** | The model is instructed to return nothing but a valid SQL statement — ever. |
+| 🔁 **Loop-safe** | Recognizes its own generated SQL so it never reprocesses its own clipboard output. |
+| ⚙️ **One continuous process** | Background Mode is a single long-lived process — not a new one per clipboard change — started by `Background.bat`, stopped cleanly by `Stop.bat`. |
 
 ---
 
@@ -48,15 +79,29 @@ DBMS-BOT/
 
 ## How It Works
 
-1. You copy (or paste, in Terminal Mode) a DBMS question — optionally
-   including table names, column schemas, and sample output.
-2. The question is sent to a local Ollama model (`qwen2.5-coder:7b`) running
-   on `http://localhost:11434`, with a system prompt instructing it to act
-   as an expert SQL/DBMS assistant.
-3. The model's raw response is cleaned (any stray markdown fences or labels
-   like `SQL:` are stripped) so only the SQL statement remains.
-4. The SQL is copied to your clipboard with `pyperclip`, ready to paste
-   anywhere.
+```
+ Your DBMS question
+        │
+        ▼
+ ┌─────────────────┐      localhost:11434      ┌──────────────────────┐
+ │  dbms_bot.py    │ ────────────────────────▶ │  Ollama               │
+ │  (terminal or   │                            │  qwen2.5-coder:7b    │
+ │   background)   │ ◀──────────────────────── │  (runs on your PC)   │
+ └─────────────────┘      raw SQL response      └──────────────────────┘
+        │
+        ▼
+ clean_sql() strips fences / labels
+        │
+        ▼
+ pyperclip.copy(sql)  →  📋 clipboard
+```
+
+1. You copy (or paste, in Terminal Mode) a DBMS question.
+2. It's sent to the local Ollama model with a system prompt instructing it
+   to act as an expert SQL/DBMS assistant.
+3. The raw response is cleaned — any stray ```` ```sql ```` fences or labels
+   like `SQL:` are stripped — leaving only the SQL statement.
+4. The SQL is copied to your clipboard with `pyperclip`.
 
 ### AI behavior
 
@@ -74,43 +119,43 @@ The model is instructed to:
 ## Requirements
 
 - **Windows 10/11**
-- **Python 3.9+** (tested with the `py` launcher; see Installation notes
-  below if `python` isn't on your PATH)
+- **Python 3.9+** (tested with the `py` launcher — see the note below if
+  `python` isn't on your PATH)
 - **[Ollama](https://ollama.com/download)** installed and running locally
 - The `qwen2.5-coder:7b` model pulled in Ollama
 - Python package: `pyperclip` (listed in `requirements.txt`)
 
 ---
 
-## Installation
+## Quick Start (git clone)
 
-1. **Install Python** from [python.org](https://www.python.org/downloads/)
-   (check "Add python.exe to PATH" during setup), or via the Microsoft
-   Store.
+```bash
+# 1. Clone the repo
+git clone https://github.com/<your-username>/DBMS-BOT.git
+cd DBMS-BOT
 
-2. **Install Ollama** from [ollama.com](https://ollama.com/download).
+# 2. Install Ollama (if you haven't already) from https://ollama.com/download,
+#    then pull the model (~4-5 GB, one-time download)
+ollama pull qwen2.5-coder:7b
 
-3. **Pull the model** (one-time download, ~4-5 GB):
-   ```
-   ollama pull qwen2.5-coder:7b
-   ```
+# 3. Make sure the Ollama server is running
+#    (skip if it already runs as a background service on your machine)
+ollama serve
 
-4. **Start the Ollama server** (skip this if Ollama already runs as a
-   background service on your machine):
-   ```
-   ollama serve
-   ```
+# 4. Install the one Python dependency
+py -3 -m pip install -r requirements.txt
 
-5. **Open a terminal in the `DBMS-BOT` folder** and install the Python
-   dependency:
-   ```
-   py -3 -m pip install -r requirements.txt
-   ```
+# 5. Run it
+py -3 dbms_bot.py terminal
+```
 
-   > If `python`/`pip` on your system resolves to an unrelated environment
-   > (e.g. a venv with no `pip`), use the `py` launcher as shown above —
-   > it reliably finds your real Python install on Windows. The included
-   > `.bat` files already call `py -3` / `pyw -3` for this reason.
+Or just double-click `Terminal.bat` / `Background.bat` after step 4 — no
+command line needed from there on.
+
+> If `python`/`pip` on your system resolves to an unrelated environment
+> (e.g. a venv with no `pip`), use the `py` launcher as shown above — it
+> reliably finds your real Python install on Windows. The included `.bat`
+> files already call `py -3` / `pyw -3` for this reason.
 
 ---
 
@@ -142,27 +187,26 @@ WHERE salesman_id = (SELECT salesman_id FROM salesman WHERE name = 'Paul Adam');
 
 - Paste your question, then press **Enter on an empty line** to submit it.
 - The generated SQL is printed and copied to your clipboard immediately.
-- Keep going — you can ask as many questions as you want in the same
-  session.
+- Keep going — ask as many questions as you want in the same session.
 - Type `exit` (and press Enter) to quit.
 
 ### Background Mode
 
 Double-click **`Background.bat`**.
 
-- It starts `dbms_bot.py` in `background` mode with **no visible console
+- Starts `dbms_bot.py` in `background` mode with **no visible console
   window**, as a single continuous process, and writes its process ID to
   `bot.pid`.
 - From then on, just copy a DBMS question (with schema/sample output if
   relevant) anywhere on your system — the bot detects it, generates the
   SQL, and **replaces your clipboard contents** with the SQL automatically.
-- It polls the clipboard roughly once per second and ignores:
+- Polls the clipboard roughly once per second and ignores:
   - text that doesn't look like a DBMS question,
   - SQL it just generated (so it never reprocesses its own output),
-  - running a second instance while one is already active (it checks for
+  - starting a second instance while one is already active (it checks for
     `bot.pid` first).
-- Running `Background.bat` again while a bot is already running will warn
-  you to stop it first instead of starting a duplicate.
+- Running `Background.bat` again while a bot is already running warns you
+  to stop it first instead of starting a duplicate.
 
 ### Stopping Background Mode
 
