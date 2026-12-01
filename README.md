@@ -131,8 +131,8 @@ The model is instructed to:
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/<your-username>/DBMS-BOT.git
-cd DBMS-BOT
+git clone https://github.com/Elaiyavan-k/DBMS-AI-Clipboard-Assistant
+cd DBMS-AI-Clipboard-Assistant
 
 # 2. Install Ollama (if you haven't already) from https://ollama.com/download,
 #    then pull the model (~4-5 GB, one-time download)
